@@ -197,9 +197,13 @@ public void UpdatePatientButton()
         ));
     }
 
-public void SaveGameScore(int score, string phaseName)
+public void SaveGameScore(int score, string phase)
 {
-    StartCoroutine(SaveScoreCoroutine(score, phaseName));
+        if (string.IsNullOrEmpty(selectedPatientId))
+        {
+            UnityEngine.Debug.LogError("ERRO: Nenhum paciente selecionado na sessão! O score foi descartado para evitar a criação de um paciente fantasma.");
+            return;
+        }
 }
 
 public void LoadDashboard()
@@ -671,33 +675,28 @@ public IEnumerator FetchAndDisplayPatients()
     UnityEngine.Debug.Log("Dashboard carregado com sucesso!");
 }
 
-private IEnumerator SaveScoreCoroutine(int score, string phaseName)
-{
-    if (string.IsNullOrEmpty(selectedPatientId))
+private IEnumerator SaveScoreCoroutine(int score, string phase)
     {
-        SaveDataWarningText.text = "Não foi possível salvar o score: Nenhum paciente selecionado!";
-        yield break;
+        string dataHora = System.DateTime.Now.ToString("dd/MM/yyyy - HH:mm");
+        string json = $"{{\"dateAndHour\":\"{dataHora}\", \"phaseName\":\"{phase}\", \"scoreValue\":{score}}}";
+
+        string uniqueScoreId = DBreference.Child("users").Child(User.UserId)
+            .Child("patients").Child(selectedPatientId).Child("scores").Push().Key;
+
+        var DBTask = DBreference.Child("users").Child(User.UserId)
+            .Child("patients").Child(selectedPatientId).Child("scores").Child(uniqueScoreId).SetRawJsonValueAsync(json);
+
+        yield return new WaitUntil(() => DBTask.IsCompleted);
+
+        if (DBTask.Exception != null)
+        {
+            UnityEngine.Debug.LogError($"Erro ao salvar score no Firebase: {DBTask.Exception}");
+        }
+        else
+        {
+            UnityEngine.Debug.Log($"Score de {score} pontos salvo com sucesso na fase {phase} para o paciente {selectedPatientId}!");
+        }
     }
-
-    ScoreData newScore = new ScoreData(score, phaseName);
-    string json = JsonUtility.ToJson(newScore);
-
-
-    string uniqueScoreId = DBreference.Child("users").Child(User.UserId).Child("patients").Child(selectedPatientId).Child("scores").Push().Key;
-
-    var DBTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(selectedPatientId).Child("scores").Child(uniqueScoreId).SetRawJsonValueAsync(json);
-
-    yield return new WaitUntil(() => DBTask.IsCompleted);
-
-    if (DBTask.Exception != null)
-    {
-        UnityEngine.Debug.LogError($"Falha ao salvar pontuação: {DBTask.Exception}");
-    }
-    else
-    {
-        UnityEngine.Debug.Log($"Score de {score} pontos salvo com sucesso para o paciente atual!");
-    }
-}
 private IEnumerator UpdatePatientCoroutine(string patientId, string _name, string _sex, string _age, string _height, string _weight, string _notes)
 {
     string currentDoctorName = User.DisplayName;
