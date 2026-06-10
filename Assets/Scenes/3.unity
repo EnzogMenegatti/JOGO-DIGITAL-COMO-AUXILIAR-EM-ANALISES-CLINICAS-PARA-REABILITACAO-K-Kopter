@@ -5194,86 +5194,6 @@ MonoBehaviour:
   RestartButton: {fileID: 495264042}
   MainMenuButton: {fileID: 0}
   ContinueButton: {fileID: 0}
---- !u!1 &1666921525
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1666921527}
-  - component: {fileID: 1666921526}
-  m_Layer: 0
-  m_Name: FirebaseManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1666921526
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1666921525}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6eecea69155ee4544acb02924917b1f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FirebaseManager
-  dependencyStatus: 0
-  warningGenericText: {fileID: 0}
-  loginButton: {fileID: 0}
-  emailLoginField: {fileID: 0}
-  passwordLoginField: {fileID: 0}
-  warningLoginText: {fileID: 0}
-  forgotPasswordEmailField: {fileID: 0}
-  warningForgotPasswordText: {fileID: 0}
-  registerButton: {fileID: 0}
-  usernameRegisterField: {fileID: 0}
-  emailRegisterField: {fileID: 0}
-  passwordRegisterField: {fileID: 0}
-  passwordRegisterVerifyField: {fileID: 0}
-  warningRegisterText: {fileID: 0}
-  lgpdToggle: {fileID: 0}
-  termsToggle: {fileID: 0}
-  editPatientName: {fileID: 0}
-  editPatientAge: {fileID: 0}
-  editPatientHeight: {fileID: 0}
-  editPatientWeight: {fileID: 0}
-  editPatientNotes: {fileID: 0}
-  warningEditText: {fileID: 0}
-  pacientName: {fileID: 0}
-  pacientSex: {fileID: 0}
-  pacientAge: {fileID: 0}
-  pacientHeight: {fileID: 0}
-  pacientWeight: {fileID: 0}
-  pacientNotes: {fileID: 0}
-  scoreField: {fileID: 0}
-  scoreElement: {fileID: 0}
-  scoreboardContent: {fileID: 0}
-  SaveDataWarningText: {fileID: 0}
-  patientCardPrefab: {fileID: 0}
-  uiManagerObject: {fileID: 0}
-  cardsContainer: {fileID: 0}
-  warningDashboardText: {fileID: 0}
---- !u!4 &1666921527
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1666921525}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.00458, y: -0.42767, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1678479926
 GameObject:
   m_ObjectHideFlags: 0
@@ -6182,6 +6102,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4914637122053637730, guid: 0c47adf79b2ad49449a4a28c1bc94aae, type: 3}
+      propertyPath: m_Size.x
+      value: 0.39357233
+      objectReference: {fileID: 0}
+    - target: {fileID: 4914637122053637730, guid: 0c47adf79b2ad49449a4a28c1bc94aae, type: 3}
+      propertyPath: m_Size.y
+      value: 0.37849954
+      objectReference: {fileID: 0}
+    - target: {fileID: 4914637122053637730, guid: 0c47adf79b2ad49449a4a28c1bc94aae, type: 3}
+      propertyPath: m_Offset.x
+      value: -1.5594051
+      objectReference: {fileID: 0}
+    - target: {fileID: 4914637122053637730, guid: 0c47adf79b2ad49449a4a28c1bc94aae, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.47251815
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6199,7 +6135,6 @@ SceneRoots:
   - {fileID: 809861879}
   - {fileID: 330568806}
   - {fileID: 132987793}
-  - {fileID: 1666921527}
   - {fileID: 7505237443938552076}
   - {fileID: 1382126427}
   - {fileID: 528609178}
