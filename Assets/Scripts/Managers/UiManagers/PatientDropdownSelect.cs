@@ -8,7 +8,6 @@ public class PatientDropdownSelector : MonoBehaviour
 {
     [SerializeField] private TMP_Dropdown patientDropdown;
     
-    // Parallel list to map dropdown index to Firebase unique ID
     private List<string> patientIdsList = new List<string>();
 
     private void Start()
@@ -65,7 +64,10 @@ public class PatientDropdownSelector : MonoBehaviour
             string jsonText = patientRecord.GetRawJsonValue();
             PatientData patientData = JsonUtility.FromJson<PatientData>(jsonText);
 
-            options.Add(patientData.patientName);
+            // Descriptografa o nome do paciente
+            string nomeDescriptografado = CryptoManager.Decrypt(patientData.patientName);
+
+            options.Add(nomeDescriptografado);
             patientIdsList.Add(patientRecord.Key);
         }
 

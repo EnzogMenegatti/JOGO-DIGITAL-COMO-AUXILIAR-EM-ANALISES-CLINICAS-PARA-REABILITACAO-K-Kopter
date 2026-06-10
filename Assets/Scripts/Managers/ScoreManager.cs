@@ -5,7 +5,6 @@ using UnityEngine.SceneManagement;
 
 public class ScoreManager : MonoBehaviour
 {   
-
     public static ScoreManager Instance {get; private set;}
    
     float time;
@@ -14,7 +13,6 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private ColliderTriggerScript colliderTriggerScript;
     [SerializeField] private CollisionScript collisionScript;
 
-
     private void Awake()
     {
         Instance = this;
@@ -22,10 +20,11 @@ public class ScoreManager : MonoBehaviour
 
     private void Update()
     {
-        if(isTimeEnable){
-        time += Time.deltaTime;
+        if(isTimeEnable)
+        {
+            time += Time.deltaTime;
+            // REMOVIDO o AddScore fantasma daqui! O tempo corre, mas os pontos não disparam sozinhos.
         }
-        AddScore(Mathf.RoundToInt(Time.deltaTime * 5f));
     }
 
     private void Start()
@@ -52,29 +51,37 @@ public class ScoreManager : MonoBehaviour
             LanderController.Instance.onStateChanged -= Lander_onStateChanged;
     }
 
-
     public void Lander_onStateChanged(object sender, LanderController.onStateChangedEventArgs e){
         isTimeEnable = e.state == LanderController.PlayerState.Start;
     }
 
-    public void Collider_onPickup(object sender, ColliderTriggerScript.OnPickUpEventArgs e)//recebe os dois parametros do invocador de evento;
+    public void Collider_onPickup(object sender, ColliderTriggerScript.OnPickUpEventArgs e)
     {
         AddScore(e.coinValue);
-        Debug.Log(e.coinValue);
-
+        Debug.Log("Moeda pega! Valor: " + e.coinValue);
     }
 
-    public void Collision_onLanded(object sender, CollisionScript.OnLandedEventArgs e)//recebe os dois parametros do invocador de evento;
+    public void Collision_onLanded(object sender, CollisionScript.OnLandedEventArgs e)
     {
-        AddScore(e.score);
-        Debug.Log(score);
-    }
+        // 1. Adiciona a nota final do pouso ao score geral (que já tem as moedas)
+        AddScore(e.score); 
+        
+        Debug.Log("Pouso concluído! Score Atualizado: " + score);
 
+        // 2. Trava o tempo
+        isTimeEnable = false; 
+
+        // 3. A CORREÇÃO DO BANCO DE DADOS: Se o pouso foi um sucesso, manda salvar!
+        if (e.landingTypes == CollisionScript.LandingTypes.Sucess)
+        {
+            FinalizarPartida(score);
+        }
+    }
 
     public void AddScore(int addScoreAmmount)
     {
         score += addScoreAmmount;
-        Debug.Log("Score: " + score);
+        // O componente visual que mostra o texto de score na tela deve ler a variável 'score' daqui!
     }
 
     public int ReturnScore()
@@ -89,16 +96,18 @@ public class ScoreManager : MonoBehaviour
 
     public void FinalizarPartida(int pontuacaoFinal)
     {
-        // 2. Captura o nome exato da cena que está aberta agora
         string idDaFase = SceneManager.GetActiveScene().name;
 
-        Debug.Log($"Partida finalizada na cena: {idDaFase}. Salvando score...");
+        Debug.Log($"Salvando score no Firebase... Fase: {idDaFase} | Score: {pontuacaoFinal}");
 
-        // 3. Procura o FirebaseManager e envia o score usando o nome da cena como ID
         FirebaseManager firebase = Object.FindFirstObjectByType<FirebaseManager>();
         if (firebase != null)
         {
             firebase.SaveGameScore(pontuacaoFinal, idDaFase);
+        }
+        else
+        {
+            Debug.LogError("FirebaseManager não encontrado na cena para salvar o Score!");
         }
     }
 }

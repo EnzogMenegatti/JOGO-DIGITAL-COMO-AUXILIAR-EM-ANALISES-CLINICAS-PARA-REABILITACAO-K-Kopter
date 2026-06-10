@@ -79,9 +79,8 @@ public class CollisionScript : MonoBehaviour
 
         finalScore = Mathf.RoundToInt((scoreLanding + scoreSpeed) * landingPad.ReturnMultiplier());
         
-        TriggerEvent(LandingTypes.Sucess, relativeVelocityMagnitude, dotVector, ScoreManager.Instance.ReturnScore(), landingPad.ReturnMultiplier());
+        TriggerEvent(LandingTypes.Sucess, relativeVelocityMagnitude, dotVector, finalScore, landingPad.ReturnMultiplier());
     }
-
     private void TriggerEvent(LandingTypes type, float speed, float dot, int currentScore, float multiplier)
     {
         onLanded?.Invoke(this, new OnLandedEventArgs
