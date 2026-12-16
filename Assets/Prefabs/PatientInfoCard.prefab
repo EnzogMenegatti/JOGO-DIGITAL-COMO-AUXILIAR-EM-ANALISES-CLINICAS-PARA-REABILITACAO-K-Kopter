@@ -704,7 +704,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: teste
+  m_text: 'teste
+
+
+    teste'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f92bc326df7d48d489a83647afc72e47, type: 2}
   m_sharedMaterial: {fileID: 5108286584335529398, guid: f92bc326df7d48d489a83647afc72e47, type: 2}
@@ -743,7 +746,7 @@ MonoBehaviour:
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: 40
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1266,7 +1269,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -174.81802, y: -9.810516}
+  m_AnchoredPosition: {x: -123.44632, y: 33.414047}
   m_SizeDelta: {x: 370, y: 180.3665}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5527682767844042097
@@ -1324,7 +1327,9 @@ MonoBehaviour:
   heightText: {fileID: 8676366570871293847}
   weightText: {fileID: 600151335035606330}
   notesText: {fileID: 7021559173095853055}
+  exclusionConfirm: {fileID: 1203816443364596525}
   scoresText: {fileID: 933244315500872782}
+  warningGenericText: {fileID: 0}
   exportPdfButton: {fileID: 6438779448642722406}
 --- !u!1 &2734755223900796078
 GameObject:
@@ -1632,6 +1637,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1b8cb9130646634d9aaec45371a4683, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
+  novoCardsContainer: {fileID: 0}
   firebaseManager: {fileID: 0}
   loginUI: {fileID: 0}
   registerUI: {fileID: 0}
@@ -1646,7 +1652,6 @@ MonoBehaviour:
   ButtonStart: {fileID: 0}
   editPatientUI: {fileID: 0}
   AccountExclusionUI: {fileID: 1203816443364596525}
-  PatientExclusionUI: {fileID: 1203816443364596525}
   navLoginButton: {fileID: 0}
   navRegisterButton: {fileID: 0}
   navLogoutButton: {fileID: 0}
@@ -1654,6 +1659,8 @@ MonoBehaviour:
   lgpdpage: {fileID: 0}
   termspage: {fileID: 0}
   forgotPasswordUI: {fileID: 0}
+  loggedScreenPage: {fileID: 0}
+  warningGenericText: {fileID: 0}
 --- !u!1 &3764151937584905519
 GameObject:
   m_ObjectHideFlags: 0
@@ -1901,8 +1908,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.000030517578, y: 0}
-  m_SizeDelta: {x: 8.6065, y: 0}
+  m_AnchoredPosition: {x: 3.2, y: 0}
+  m_SizeDelta: {x: 5.0908, y: 0}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &3931485827468404586
 CanvasRenderer:
@@ -1985,7 +1992,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1064619717001379743}
   m_HandleRect: {fileID: 2968291097038212367}
   m_Direction: 2
-  m_Value: 1.0000005
+  m_Value: 1.0000002
   m_Size: 0.30434668
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -2149,8 +2156,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.00017548, y: 0.000053406}
-  m_SizeDelta: {x: 112.05, y: 91.304}
+  m_AnchoredPosition: {x: -0.42079675, y: 0.000053406}
+  m_SizeDelta: {x: 120.2873, y: 91.304}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6383016195696205837
 CanvasRenderer:
@@ -2751,7 +2758,7 @@ GameObject:
   - component: {fileID: 724513201206053098}
   - component: {fileID: 1702469058896547806}
   m_Layer: 5
-  m_Name: Image
+  m_Name: NotasTMP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2774,8 +2781,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 66.1, y: -37.874302}
-  m_SizeDelta: {x: 112.0547, y: 91.3038}
+  m_AnchoredPosition: {x: 70.63987, y: -37.874302}
+  m_SizeDelta: {x: 121.1344, y: 91.3038}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &724513201206053098
 CanvasRenderer:
@@ -3074,7 +3081,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 8887205831779094376}
         m_TargetAssemblyTypeName: PatientCardUI, Assembly-CSharp
-        m_MethodName: OpenEditMenuButton
+        m_MethodName: OpenEditScreen
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3423,9 +3430,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
-        m_MethodName: PatientExclusionScreen
+      - m_Target: {fileID: 8887205831779094376}
+        m_TargetAssemblyTypeName: PatientCardUI, Assembly-CSharp
+        m_MethodName: HideExclusionConfirm
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4130,7 +4137,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 8887205831779094376}
         m_TargetAssemblyTypeName: PatientCardUI, Assembly-CSharp
-        m_MethodName: DeleteThisPatientButton
+        m_MethodName: ShowExclusionConfirm
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

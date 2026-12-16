@@ -3,6 +3,7 @@ using UnityEngine;
 using TMPro;
 using Firebase.Database;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class PatientDropdownSelector : MonoBehaviour
 {
@@ -39,7 +40,7 @@ public class PatientDropdownSelector : MonoBehaviour
         FirebaseManager firebaseManager = Object.FindFirstObjectByType<FirebaseManager>();
         if (firebaseManager == null || firebaseManager.DBreference == null || firebaseManager.User == null)
         {
-            Debug.LogError("FirebaseManager or user reference is missing!");
+            Debug.LogError("FirebaseManager ou referencia do usuário está nula!");
             yield break;
         }
 
@@ -48,14 +49,14 @@ public class PatientDropdownSelector : MonoBehaviour
 
         if (DBTask.Exception != null)
         {
-            Debug.LogError($"Failed to fetch patients for dropdown: {DBTask.Exception}");
+            Debug.LogError($"Falha ao buscar pacientes: {DBTask.Exception}");
             yield break;
         }
 
         DataSnapshot snapshot = DBTask.Result;
         if (!snapshot.Exists)
         {
-            Debug.LogWarning("No patients found to populate dropdown.");
+            Debug.LogWarning("Nenhum paciente encontrado para preencher o dropdown.");
             yield break;
         }
 
@@ -64,11 +65,15 @@ public class PatientDropdownSelector : MonoBehaviour
             string jsonText = patientRecord.GetRawJsonValue();
             PatientData patientData = JsonUtility.FromJson<PatientData>(jsonText);
 
-            // Descriptografa o nome do paciente
-            string nomeDescriptografado = CryptoManager.Decrypt(patientData.patientName);
+            string DescripName = CryptoManager.Decrypt(patientData.patientName);
+            
+            string DescripAge = CryptoManager.Decrypt(patientData.patientAge);
 
-            options.Add(nomeDescriptografado);
-            patientIdsList.Add(patientRecord.Key);
+            string displayText = $"{DescripName} ({DescripAge} anos)";
+
+            options.Add(displayText); 
+            
+            patientIdsList.Add(patientRecord.Key); 
         }
 
         patientDropdown.AddOptions(options);
@@ -85,6 +90,23 @@ public class PatientDropdownSelector : MonoBehaviour
         {
             HandleDropdownValueChanged(0);
         }
+    }
+
+    public void LockInPatientAndLoadPhase(string nomeDaCenaDaFase)
+    {
+        if (patientIdsList == null || patientIdsList.Count == 0)
+        {
+            UnityEngine.Debug.LogWarning("Aguarde a lista de pacientes carregar ou cadastre um paciente primeiro!");
+            return;
+        }
+
+        int indiceExato = patientDropdown.value;
+        
+        FirebaseManager.selectedPatientId = patientIdsList[indiceExato];
+
+        UnityEngine.Debug.Log($"ID cravada com sucesso: {FirebaseManager.selectedPatientId}. Iniciando fase...");
+
+        UnityEngine.SceneManagement.SceneManager.LoadScene(nomeDaCenaDaFase);
     }
 
     private void HandleDropdownValueChanged(int index)

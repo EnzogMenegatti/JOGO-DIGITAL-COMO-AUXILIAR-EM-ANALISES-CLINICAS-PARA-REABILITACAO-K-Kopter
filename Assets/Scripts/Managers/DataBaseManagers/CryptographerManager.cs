@@ -5,9 +5,6 @@ using System.Text;
 
 public static class CryptoManager
 {
-    // A chave precisa ter EXATAMENTE 32 caracteres (256 bits).
-    // O Vetor de Inicialização (IV) precisa ter EXATAMENTE 16 caracteres (128 bits).
-    // ATENÇÃO: Se você perder ou alterar essa chave no futuro, todos os dados salvos ficarão ilegíveis para sempre!
     private static readonly string encryptionKey = "KKopterKeyCrypto2395609217804103"; 
     private static readonly string encryptionIV = "k8Kryc872136543a";
 

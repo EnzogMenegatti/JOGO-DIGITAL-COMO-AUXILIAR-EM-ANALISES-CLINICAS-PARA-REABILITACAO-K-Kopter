@@ -5,7 +5,7 @@ public class CollisionScript : MonoBehaviour
 {
     [SerializeField] private GameObject vfxExplosion;
     private int finalScore;
-
+    [SerializeField] private Animator animator;
     public static CollisionScript Instance { get; private set; }
     public event EventHandler<OnLandedEventArgs> onLanded;
 
@@ -78,7 +78,7 @@ public class CollisionScript : MonoBehaviour
         float scoreSpeed = ((softLandingVelocityMagnitude - relativeVelocityMagnitude) * ScoreMultiplier);
 
         finalScore = Mathf.RoundToInt((scoreLanding + scoreSpeed) * landingPad.ReturnMultiplier());
-        
+        animator.SetBool("IsMoving", false);
         TriggerEvent(LandingTypes.Sucess, relativeVelocityMagnitude, dotVector, finalScore, landingPad.ReturnMultiplier());
     }
     private void TriggerEvent(LandingTypes type, float speed, float dot, int currentScore, float multiplier)
@@ -102,6 +102,7 @@ public class CollisionScript : MonoBehaviour
             case LandingTypes.SteepAngle:
             case LandingTypes.TooFastLanding:
             case LandingTypes.WrongLanding:
+                animator.SetBool("IsMoving", false);
                 Instantiate(vfxExplosion, LanderController.Instance.transform.position, Quaternion.identity);
                 break;
         }

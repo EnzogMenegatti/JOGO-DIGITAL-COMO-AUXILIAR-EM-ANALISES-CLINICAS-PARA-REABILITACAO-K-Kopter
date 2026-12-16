@@ -29,16 +29,15 @@ public class LandedUi : MonoBehaviour
     {
         if (e.landingTypes == CollisionScript.LandingTypes.Sucess)
         {
-            labelTextMesh.text = "SUCESSFUL LANDING!";
+            labelTextMesh.text = "ÓTIMO POUSO!";
         }
         else
         {
-            labelTextMesh.text = "<color=#ff0000>CRASHED!</color>";
+            labelTextMesh.text = "<color=#ff0000>BATEU!</color>";
         }
             scoreTextMesh.text = 
             Mathf.RoundToInt (e.landingSpeed)*10f + "\n" +
             Mathf.RoundToInt (e.dotVector) + "\n" +
-            "x" + Mathf.RoundToInt (e.scoreMultipler) + "\n" +
             Mathf.RoundToInt (ScoreManager.Instance.ReturnScore());
             Show();
         }

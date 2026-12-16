@@ -4,7 +4,7 @@ using TMPro;
 using System.IO;
 using System;
 using System.Collections.Generic;
-using System.Linq; // Necessário para o .Max() e .Where()
+using System.Linq;
 using System.Threading.Tasks;
 using Firebase.Database;
 
@@ -16,18 +16,21 @@ public class PatientCardUI : MonoBehaviour
     public TMP_Text heightText;
     public TMP_Text weightText;
     public TMP_Text notesText;
+    [SerializeField] GameObject exclusionConfirm;
+    private int[] patientTopScores = new int[5]; 
+    private string[] patientReportLines = new string[5];
+    private string dataUltimaSessao = "Nenhum registro";
     
     [Header("Scores UI")]
-    public TMP_Text scoresText; // Arraste um Text (TMP) aqui para mostrar as notas no cartão
+    public TMP_Text scoresText;
+    public TMP_Text warningGenericText;
     
     [Header("Actions")]
     public Button exportPdfButton;
+    
 
     private PatientData currentPatientData;
     private string currentPatientId;
-    
-    // Variável para guardar os recordes e mandar para o PDF depois
-    private int[] patientTopScores = new int[5]; 
 
     public void SetupCard(PatientData patient, string firebaseId)
     {
@@ -46,27 +49,46 @@ public class PatientCardUI : MonoBehaviour
             exportPdfButton.onClick.AddListener(ExportThisPatient); 
         }
 
-        // Inicia a busca pelas maiores pontuações assim que o cartão é criado
         LoadTopScores();
+    }
+
+    public void ShowExclusionConfirm()
+    {
+        if (exclusionConfirm != null)
+        {
+            exclusionConfirm.SetActive(true);
+        }
+    }
+
+    public void HideExclusionConfirm()
+    {
+        if (exclusionConfirm != null)
+        {
+            exclusionConfirm.SetActive(false);
+        }
     }
 
     private async void LoadTopScores()
     {
         if (scoresText != null) scoresText.text = "Carregando notas...";
 
-        FirebaseManager firebase = UnityEngine.Object.FindFirstObjectByType<FirebaseManager>();
-        if (firebase == null) return;
+        
+        if (FirebaseManager.Instance == null) return;
 
-        var snapshot = await firebase.DBreference.Child("users").Child(firebase.User.UserId)
+        var snapshot = await FirebaseManager.Instance.DBreference.Child("users").Child(FirebaseManager.Instance.User.UserId)
             .Child("patients").Child(currentPatientId).Child("scores").GetValueAsync();
 
         if (!snapshot.Exists)
         {
             if (scoresText != null) scoresText.text = "Nenhuma partida jogada.";
+            
+            for (int i = 0; i < 5; i++)
+            {
+                patientReportLines[i] = $"Fase {i + 1}: Nenhuma partida registrada.";
+            }
             return;
         }
 
-        // Transforma o JSON do Firebase em uma lista de objetos
         List<ScoreData> allScores = new List<ScoreData>();
         foreach (var child in snapshot.Children)
         {
@@ -74,35 +96,47 @@ public class PatientCardUI : MonoBehaviour
             allScores.Add(data);
         }
 
-        
-        for (int i = 1; i <= 5; i++)
+        if (allScores.Count > 0)
         {
-            
-            string phaseName = i.ToString(); 
-            
-            int maxScore = allScores.Where(s => s.phaseName == phaseName)
-                                    .Select(s => s.scoreValue)
-                                    .DefaultIfEmpty(0)
-                                    .Max();
+            var partidaMaisRecente = allScores.OrderByDescending(s => 
+                System.DateTime.ParseExact(s.dateAndHour, "dd/MM/yyyy - HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+            ).FirstOrDefault();
 
-            patientTopScores[i - 1] = maxScore;
+            if (partidaMaisRecente != null)
+            {
+                dataUltimaSessao = partidaMaisRecente.dateAndHour;
+            }
         }
 
-        // Mostra no cartão da Unity
+        for (int i = 1; i <= 5; i++)
+        {
+            string phaseName = i.ToString(); 
+            
+            var melhorPartida = allScores.Where(s => s.phaseName == phaseName)
+                                         .OrderByDescending(s => s.scoreValue)
+                                         .FirstOrDefault();
+
+            if (melhorPartida != null && melhorPartida.scoreValue > 0)
+            {
+                patientTopScores[i - 1] = melhorPartida.scoreValue; 
+                patientReportLines[i - 1] = $"Fase {i}: {melhorPartida.scoreValue} pontos (Data: {melhorPartida.dateAndHour})"; 
+            }
+            else
+            {
+                patientTopScores[i - 1] = 0;
+                patientReportLines[i - 1] = $"Fase {i}: Nenhuma partida registrada.";
+            }
+        }
+
         if (scoresText != null)
         {
             scoresText.text = $"F1: {patientTopScores[0]} | F2: {patientTopScores[1]} | F3: {patientTopScores[2]} | F4: {patientTopScores[3]} | F5: {patientTopScores[4]}";
         }
     }
 
-    public void OpenEditMenuButton()
-    {
-        UIManager.instance.OpenEditPatientScreen(currentPatientData, currentPatientId);
-    }
-
     private void ExportThisPatient()
     {
-        string documentosPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        string documentosPath = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments);
         string pastaApp = Path.Combine(documentosPath, "Relatorios_K-Kopter");
 
         if (!Directory.Exists(pastaApp))
@@ -113,18 +147,27 @@ public class PatientCardUI : MonoBehaviour
         string nomeArquivo = $"Relatorio_{currentPatientData.patientName.Replace(" ", "_")}.pdf";
         string caminhoFinal = Path.Combine(pastaApp, nomeArquivo);
 
-        // ENVIAMOS AS NOTAS JUNTO COM OS DADOS E O CAMINHO!
-        PDFExportManager.GeneratePatientReport(currentPatientData, caminhoFinal, patientTopScores);
+        PDFExportManager.GeneratePatientReport(currentPatientData, caminhoFinal, patientReportLines, dataUltimaSessao);
         
-        UnityEngine.Debug.Log($"PDF gerado e salvo em: {caminhoFinal}");
+        if (UIManager.instance != null)
+        {
+            UIManager.instance.ShowGenericWarning($"PDF gerado e salvo em: {caminhoFinal}");
+        }
     }
 
     public void DeleteThisPatientButton()
     {
-        FirebaseManager firebase = UnityEngine.Object.FindFirstObjectByType<FirebaseManager>();
-        if (firebase != null)
+        if (FirebaseManager.Instance != null)
         {
-            firebase.DeletePatient(currentPatientId);
+            FirebaseManager.Instance.DeletePatient(currentPatientId);
+        }
+    }
+
+    public void OpenEditScreen()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            UIManager.instance.OpenEditPatientScreen(currentPatientData, currentPatientId);
         }
     }
 }

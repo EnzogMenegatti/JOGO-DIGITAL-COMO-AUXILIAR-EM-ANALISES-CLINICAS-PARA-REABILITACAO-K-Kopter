@@ -5,12 +5,13 @@ using UnityEngine.UI;
 using Firebase.Database;
 using Firebase;
 using Firebase.Auth;
+using TMPro;
 
 public class UIManager : MonoBehaviour
 {
     public static UIManager instance;
+    public Transform novoCardsContainer;
     [SerializeField] private FirebaseManager firebaseManager;
-
     [SerializeField] GameObject loginUI;
     [SerializeField] GameObject registerUI;
     [SerializeField] GameObject accountUI;
@@ -24,7 +25,6 @@ public class UIManager : MonoBehaviour
     [SerializeField] Button ButtonStart;
     [SerializeField] GameObject editPatientUI;
     [SerializeField] GameObject AccountExclusionUI;
-    [SerializeField] GameObject PatientExclusionUI;
     [SerializeField] GameObject navLoginButton;
     [SerializeField] GameObject navRegisterButton;
     [SerializeField] GameObject navLogoutButton;
@@ -32,6 +32,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject lgpdpage;
     [SerializeField] GameObject termspage;
     [SerializeField] GameObject forgotPasswordUI;
+    [SerializeField] GameObject loggedScreenPage;
+    [SerializeField] private TMP_Text warningGenericText;
 
     private void Awake()
     {
@@ -44,6 +46,15 @@ public class UIManager : MonoBehaviour
             Debug.Log("Instancia já existe");
             Destroy(this);
         }
+
+        FirebaseManager firebaseManager = Object.FindFirstObjectByType<FirebaseManager>();
+        if (firebaseManager != null)        {
+            this.firebaseManager = firebaseManager;
+        }
+        else
+        {
+            Debug.LogError("FirebaseManager não encontrado no UIManager!");
+        }
     }
 
     private void Start()
@@ -53,19 +64,39 @@ public class UIManager : MonoBehaviour
 
     public void LoginScreen()
     {
-        loginUI.SetActive(true);
-        registerUI.SetActive(false);
-    }
-    public void RegisterScreen()
-    {
-        loginUI.SetActive(false);
-        registerUI.SetActive(true);
-    }
-    public void AccountScreen()
-    {
         accountUI.SetActive(true);
         loginUI.SetActive(true);
         registerUI.SetActive(false);
+        if (loggedScreenPage != null) loggedScreenPage.SetActive(false);
+    }
+    public void RegisterScreen()
+    {
+        accountUI.SetActive(true);
+        registerUI.SetActive(true);
+        loginUI.SetActive(false);
+        if (loggedScreenPage != null) loggedScreenPage.SetActive(false);
+    }
+    public void UserLoggedScreen()
+    {
+        accountUI.SetActive(true);
+        if (loggedScreenPage != null) loggedScreenPage.SetActive(true);
+        loginUI.SetActive(false);
+        registerUI.SetActive(false);
+    }
+    public void CloseUserLoggedScreen()
+    {
+        loggedScreenPage.SetActive(false);
+    }
+    public void AccountScreen()
+    {
+        if (FirebaseManager.Instance != null && FirebaseManager.Instance.User != null)
+        {
+            UserLoggedScreen(); 
+        }
+        else
+        {
+            LoginScreen();
+        }
     }
     public void TermsScreen()
     {
@@ -90,18 +121,15 @@ public class UIManager : MonoBehaviour
 
     public void OpenEditPatientScreen(PatientData data, string patientId)
     {
-        UnityEngine.Debug.Log($"2. UIManager recebeu o pedido para o ID: {patientId}");
+        UnityEngine.Debug.Log($"UIManager recebeu o pedido para o ID: {patientId}");
         
         FirebaseManager.selectedPatientId = patientId;
 
-        FirebaseManager firebase = Object.FindFirstObjectByType<FirebaseManager>();
-        if (firebase != null)
+        if (FirebaseManager.Instance != null)
         {
-            firebase.PreFillEditFields(data);
+            FirebaseManager.Instance.PreFillEditFields(data);
         }
-
         editPatientUI.SetActive(true);
-        userDashboardUi.SetActive(false); 
     }
 
     public void UserDashboardScreen()
@@ -110,14 +138,86 @@ public class UIManager : MonoBehaviour
         loginUI.SetActive(false);
         registerUI.SetActive(false);
         userDashboardUi.SetActive(true);
-        if(firebaseManager != null)
+
+        if (FirebaseManager.Instance != null)
         {
+            if (novoCardsContainer != null)
+            {
+                FirebaseManager.Instance.cardsContainer = novoCardsContainer;
+            }
+            else
+            {
+                Debug.LogWarning("O 'novoCardsContainer' não foi arrastado no Inspector do UIManager");
+            }
+
             Debug.Log("Iniciando fetch dos pacientes para o dashboard");
-            StartCoroutine(firebaseManager.FetchAndDisplayPatients());
+            
+            FirebaseManager.Instance.StartCoroutine(FirebaseManager.Instance.FetchAndDisplayPatients());
         }
         else
         {
-            Debug.LogError("FirebaseManager não está atribuído no UIManager!");
+            Debug.LogError("FirebaseManager.Instance não foi encontrado! O Singleton não está ativo.");
+        }
+    }
+
+    public void SignOutButton()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.SingOut();
+        }
+        else
+        {
+            UnityEngine.Debug.LogError("FirebaseManager sumiu!");
+        }
+    }
+
+    public void SaveDataButton()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.SaveDataButton();
+            CloseSubScreen();
+        }
+    }
+    public void EditDataButton()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.UpdatePatientButton();
+            CloseSubScreen();
+        }
+    }
+
+    public void DeleteAccountButton()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.DeleteAccount();
+        }
+    }
+
+    public void CallPasswordReset()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.ResetPasswordButton();
+        }
+    }
+
+    public void CallLoginButton()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.Login(); 
+        }
+    }
+
+    public void CallRegisterButton()
+    {
+        if (FirebaseManager.Instance != null)
+        {
+            FirebaseManager.Instance.Register(); 
         }
     }
 
@@ -139,8 +239,6 @@ public class UIManager : MonoBehaviour
         else
         {
             ToggleAuthUI(false); 
-            
-            LoginScreen();
         }
     }
 
@@ -160,11 +258,6 @@ public class UIManager : MonoBehaviour
     public void AccExclusionScreen()
     {
         AccountExclusionUI.SetActive(true);
-    }
-
-    public void PatientExclusionScreen()
-    {
-        PatientExclusionUI.SetActive(true);
     }
 
     public void OpenLevelSelectionForPatient(string patientId)
@@ -199,7 +292,6 @@ public class UIManager : MonoBehaviour
         gameMenu.SetActive(false);
         accountUI.SetActive(false);
         AccountExclusionUI.SetActive(false);
-        PatientExclusionUI.SetActive(false);
     }
 
     public void CloseSubScreen()
@@ -215,6 +307,14 @@ public class UIManager : MonoBehaviour
         helpBotUi.SetActive(false);
     }
 
+    public void ShowGenericWarning(string mensagem)
+    {
+        if (warningGenericText != null)
+        {
+            warningGenericText.text = mensagem;
+        }
+    }
+
 public void ToggleAuthUI(bool isLogged)
     {
         if (navLoginButton != null) navLoginButton.SetActive(!isLogged);
@@ -222,16 +322,6 @@ public void ToggleAuthUI(bool isLogged)
         
         if (navLogoutButton != null) navLogoutButton.SetActive(isLogged);
         if (deleteAccountButton != null) deleteAccountButton.SetActive(isLogged);
-
-        if (isLogged)
-        {
-            CloseScreen();
-        }
-        else
-        {
-            CloseScreen();
-            LoginScreen();
-        }
     }
 
 }

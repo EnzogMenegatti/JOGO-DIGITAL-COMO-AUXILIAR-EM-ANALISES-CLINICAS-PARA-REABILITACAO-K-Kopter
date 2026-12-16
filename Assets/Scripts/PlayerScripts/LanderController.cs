@@ -16,12 +16,13 @@ public class LanderController : MonoBehaviour
     [SerializeField] private ManagerAPI managerAPI;
     [SerializeField] private ArduinoManeger arduinoManager;
     [SerializeField] private float facing;
+    [SerializeField] private Animator animator;
     [SerializeField] private float deadZoneX = 0.1f;
     [SerializeField] private float deadZoneY = 0.1f;
 
-    public event EventHandler onUpForce;//Cria uma variavel de evento. Eventos são usados para comunicar com partes desacopladas, mantendo um encapsulamento segruo
-    public event EventHandler onLeftForce;//Cria uma variavel de evento. Eventos são usados para comunicar com partes desacopladas, mantendo um encapsulamento segruo
-    public event EventHandler onRightForce;//Cria uma variavel de evento. Eventos são usados para comunicar com partes desacopladas, mantendo um encapsulamento seguro
+    public event EventHandler onUpForce;
+    public event EventHandler onLeftForce;
+    public event EventHandler onRightForce;
     public event EventHandler<onStateChangedEventArgs> onStateChanged;
     public class onStateChangedEventArgs : EventArgs
     {
@@ -63,21 +64,22 @@ public class LanderController : MonoBehaviour
                 if(Keyboard.current.upArrowKey.isPressed || Keyboard.current.leftArrowKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
                 {
                     fuelController.FuelDepletion();
+                    animator.SetBool("IsMoving", true);
                 }
-                if (Keyboard.current.upArrowKey.isPressed || ArduinoManeger.Y > deadZoneY)//quando tecla pra cima pressionada
+                if (Keyboard.current.upArrowKey.isPressed || ArduinoManeger.Y > deadZoneY)
                 {
-                    landerRigidbody2D.AddForce(force * transform.up * Time.deltaTime);//adiciona força pro cima local do foguete
-                    onUpForce?.Invoke(this, EventArgs.Empty);//invocação de evento
+                    landerRigidbody2D.AddForce(force * transform.up * Time.deltaTime);
+                    onUpForce?.Invoke(this, EventArgs.Empty);
                 }
-                if (Keyboard.current.leftArrowKey.isPressed || ArduinoManeger.X < -deadZoneX)//quando tecla pra esquerda pressioanda
+                if (Keyboard.current.leftArrowKey.isPressed || ArduinoManeger.X < -deadZoneX)
                 {
-                    landerRigidbody2D.AddForce(forceXY * -1 * transform.right * Time.deltaTime);//adiciona força de rotação pra esquerda
-                    onLeftForce?.Invoke(this, EventArgs.Empty);//invoca evento
+                    landerRigidbody2D.AddForce(forceXY * -1 * transform.right * Time.deltaTime);
+                    onLeftForce?.Invoke(this, EventArgs.Empty);
                 }
-                if (Keyboard.current.rightArrowKey.isPressed || ArduinoManeger.X > deadZoneX)//quando tecla pra direita pressionada
+                if (Keyboard.current.rightArrowKey.isPressed || ArduinoManeger.X > deadZoneX)
                 {
-                    landerRigidbody2D.AddForce(forceXY * transform.right * Time.deltaTime);//adiciona força de rotação pra direita
-                    onRightForce?.Invoke(this, EventArgs.Empty);//invoca evento
+                    landerRigidbody2D.AddForce(forceXY * transform.right * Time.deltaTime);
+                    onRightForce?.Invoke(this, EventArgs.Empty);
                 }
                 }
             break;

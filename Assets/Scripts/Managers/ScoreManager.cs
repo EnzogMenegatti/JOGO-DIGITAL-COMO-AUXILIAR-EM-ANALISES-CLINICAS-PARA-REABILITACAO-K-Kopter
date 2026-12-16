@@ -14,7 +14,12 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private CollisionScript collisionScript;
 
     private void Awake()
-    {
+    {  
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         Instance = this;
     }
 
@@ -23,23 +28,25 @@ public class ScoreManager : MonoBehaviour
         if(isTimeEnable)
         {
             time += Time.deltaTime;
-            // REMOVIDO o AddScore fantasma daqui! O tempo corre, mas os pontos não disparam sozinhos.
         }
     }
 
-    private void Start()
-    {     
+    private void OnEnable()
+    {
         if (colliderTriggerScript != null) 
             colliderTriggerScript.onPickUp += Collider_onPickup;
             
         if (collisionScript != null) 
             collisionScript.onLanded += Collision_onLanded;
-            
+    }
+
+    private void Start()
+    {     
         if (LanderController.Instance != null) 
             LanderController.Instance.onStateChanged += Lander_onStateChanged;
     }
 
-    private void OnDestroy() 
+    private void OnDisable() 
     {
         if (colliderTriggerScript != null) 
             colliderTriggerScript.onPickUp -= Collider_onPickup;
@@ -63,15 +70,12 @@ public class ScoreManager : MonoBehaviour
 
     public void Collision_onLanded(object sender, CollisionScript.OnLandedEventArgs e)
     {
-        // 1. Adiciona a nota final do pouso ao score geral (que já tem as moedas)
         AddScore(e.score); 
         
         Debug.Log("Pouso concluído! Score Atualizado: " + score);
 
-        // 2. Trava o tempo
         isTimeEnable = false; 
 
-        // 3. A CORREÇÃO DO BANCO DE DADOS: Se o pouso foi um sucesso, manda salvar!
         if (e.landingTypes == CollisionScript.LandingTypes.Sucess)
         {
             FinalizarPartida(score);
@@ -81,7 +85,6 @@ public class ScoreManager : MonoBehaviour
     public void AddScore(int addScoreAmmount)
     {
         score += addScoreAmmount;
-        // O componente visual que mostra o texto de score na tela deve ler a variável 'score' daqui!
     }
 
     public int ReturnScore()

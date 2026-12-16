@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6013482828501684060}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: ExplosionParticleSystem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 950432327405455423}
   - component: {fileID: 7920034374121356911}
   - component: {fileID: 2248114544705767085}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: VFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}

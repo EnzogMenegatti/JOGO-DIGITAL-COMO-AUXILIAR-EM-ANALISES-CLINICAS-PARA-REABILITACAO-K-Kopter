@@ -27,13 +27,6 @@ public class TextPart
 }
 
 [System.Serializable]
-public class ImagePart
-{
-    public string text;
-    public InlineData inlineData;
-}
-
-[System.Serializable]
 public class TextContent
 {
     public string role;
@@ -50,25 +43,6 @@ public class TextCandidate
 public class TextResponse
 {
     public TextCandidate[] candidates;
-}
-
-[System.Serializable]
-public class ImageContent
-{
-    public string role;
-    public ImagePart[] parts;
-}
-
-[System.Serializable]
-public class ImageCandidate
-{
-    public ImageContent content;
-}
-
-[System.Serializable]
-public class ImageResponse
-{
-    public ImageCandidate[] candidates;
 }
 
 [System.Serializable]
@@ -96,7 +70,6 @@ public class UnityAndGeminiV3 : MonoBehaviour
     [Header("Prompt Function")]
     public string prompt = "";
 
-    // Protection against HTTP 429 (Too Many Requests)
     private bool isRequesting = false;
 
     void Start()
@@ -107,7 +80,6 @@ public class UnityAndGeminiV3 : MonoBehaviour
         if (prompt != "") { StartCoroutine(SendPromptRequestToGemini(prompt)); }
     }
 
-    // Helper to queue requests
     private IEnumerator WaitUntilReady()
     {
         while (isRequesting)
@@ -121,7 +93,6 @@ public class UnityAndGeminiV3 : MonoBehaviour
         yield return StartCoroutine(WaitUntilReady());
         isRequesting = true;
         string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent?key={apiKey}";
-        // Fixed: Removed the extra curly braces that were wrapping the prompt string
         string jsonData = "{\"contents\": [{\"parts\": [{\"text\": \"" + promptText + "\"}]}]}";
         byte[] jsonToSend = new System.Text.UTF8Encoding().GetBytes(jsonData);
 
@@ -155,7 +126,7 @@ public class UnityAndGeminiV3 : MonoBehaviour
         if (!string.IsNullOrEmpty(userMessage))
         {
             StartCoroutine(SendChatRequestToGemini(userMessage));
-            inputField.text = ""; // Optional: Clear field after sending
+            inputField.text = "";
         }
     }
 

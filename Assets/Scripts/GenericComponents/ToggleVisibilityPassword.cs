@@ -25,15 +25,12 @@ public class PasswordVisibilityToggle : MonoBehaviour
         AtualizarIcone();
     }
 
-    // Função que o botão da interface vai chamar no OnClick
     public void ToggleVisibility()
     {
         if (passwordInputField == null) return;
 
-        // Inverte o estado atual
         isHidden = !isHidden;
 
-        // Altera o tipo de conteúdo com base no estado
         if (isHidden)
         {
             passwordInputField.contentType = TMP_InputField.ContentType.Password;
@@ -43,7 +40,6 @@ public class PasswordVisibilityToggle : MonoBehaviour
             passwordInputField.contentType = TMP_InputField.ContentType.Standard;
         }
 
-        // LINHA CRUCIAL: Força o TextMeshPro a redesenhar os caracteres imediatamente na tela
         passwordInputField.ForceLabelUpdate();
 
         AtualizarIcone();

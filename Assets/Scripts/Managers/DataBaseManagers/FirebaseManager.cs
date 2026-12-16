@@ -21,6 +21,7 @@ public FirebaseAuth auth;
 public FirebaseUser User;
 public DatabaseReference DBreference;
 public TMP_Text warningGenericText;
+public static FirebaseManager Instance {get; private set;}
 
 [Header("Login")]
 public Button loginButton;
@@ -73,6 +74,13 @@ public static string selectedPatientId;
 
 void Awake()
 {
+        if (Instance != null && Instance != this)
+        {
+            InstancianteFields();
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
     FirebaseApp.CheckAndFixDependenciesAsync().ContinueWith(task =>
     {
         dependencyStatus = task.Result;
@@ -86,6 +94,18 @@ void Awake()
         }
     });
 }
+
+private void InstancianteFields()
+    {
+        Instance.editPatientName = this.editPatientName;
+        Instance.editPatientAge = this.editPatientAge;
+        Instance.editPatientHeight = this.editPatientHeight;
+        Instance.editPatientWeight = this.editPatientWeight;
+        Instance.editPatientNotes = this.editPatientNotes;
+        Instance.warningGenericText = this.warningGenericText;
+        Instance.emailLoginField = this.emailLoginField;
+        Instance.passwordLoginField = this.passwordLoginField;
+    }
 
 private void InitializeFirebase()
 {
@@ -106,16 +126,34 @@ private void InitializeFirebase()
 
 public void ClearLoginField()
 {
-    emailLoginField.text = "";
-    passwordLoginField.text = "";
+    if (emailLoginField != null)
+    {
+        emailLoginField.text = "";
+    }
+    if (passwordLoginField != null)
+    {
+        passwordLoginField.text = "";
+    }
 }
 
 public void ClearRegisterField()
 {
-    emailRegisterField.text = "";
-    passwordRegisterField.text = "";
-    passwordRegisterVerifyField.text = "";
-    usernameRegisterField.text = "";
+    if (emailRegisterField != null)
+    {
+        emailRegisterField.text = "";
+    }
+    if (passwordRegisterField != null)
+    {
+        passwordRegisterField.text = "";
+    }
+    if (passwordRegisterVerifyField != null)
+    {
+        passwordRegisterVerifyField.text = "";
+    }
+    if (usernameRegisterField != null)
+    {
+        usernameRegisterField.text = "";
+    }
 }
 public void ClearPatientFields()
 {
@@ -126,7 +164,7 @@ public void ClearPatientFields()
     pacientNotes.text = "";
 }
 
-public void LoginButton()
+public void Login()
 {
     if(auth == null)
         {
@@ -136,19 +174,21 @@ public void LoginButton()
     
 }
 
-public void RegisterButton()
+public void Register()
 {
     if(auth == null)
         {
             warningLoginText.text = "Inicializando sistema. Aguarde...";
         }
         StartCoroutine(Register(emailRegisterField.text, passwordRegisterField.text, usernameRegisterField.text));
+        
 }
 
-public void DeleteAccountButton()
+public void DeleteAccount()
 {
     StartCoroutine(DeleteAccountCoroutine());
 }
+
 public void ForgotPasswordButton()
 {
     string emailToReset = forgotPasswordEmailField.text;
@@ -164,7 +204,7 @@ public void ForgotPasswordButton()
     warningGenericText.text = "";
 }
 
-public void SingOutButton()
+public void SingOut()
 {
     StartCoroutine(SignOutRoutine());
 }
@@ -176,15 +216,15 @@ public void ExportPatientDataButton(string patientId)
 
 public void UpdatePatientButton()
     {
-        UnityEngine.Debug.Log("1. Botão Salvar Edição foi clicado!");
+        UnityEngine.Debug.Log("Botão Salvar Edição foi clicado");
 
         if (string.IsNullOrEmpty(selectedPatientId))
         {
-            UnityEngine.Debug.LogError("ERRO: O selectedPatientId está vazio! O sistema esqueceu qual paciente está editando.");
+            UnityEngine.Debug.LogError("ERRO: O selectedPatientId está vazio. O sistema esqueceu qual paciente está editando.");
             return;
         }
 
-        UnityEngine.Debug.Log($"2. Iniciando corotina para salvar paciente ID: {selectedPatientId}");
+        UnityEngine.Debug.Log($"Iniciando corotina para salvar paciente ID: {selectedPatientId}");
 
         StartCoroutine(UpdatePatientCoroutine(
             selectedPatientId,
@@ -204,6 +244,8 @@ public void SaveGameScore(int score, string phase)
             UnityEngine.Debug.LogError("ERRO: Nenhum paciente selecionado na sessão! O score foi descartado para evitar a criação de um paciente fantasma.");
             return;
         }
+
+        StartCoroutine(SaveScoreCoroutine(score, phase));
 }
 
 public void LoadDashboard()
@@ -216,16 +258,17 @@ public void ChangePasswordButton(string newPassword)
     StartCoroutine(UpdatePasswordCoroutine(newPassword));
 }
 
-public void ResetPasswordButton(string emailAddress)
-{
-    if (string.IsNullOrEmpty(emailAddress))
+    public void ResetPasswordButton() 
     {
-        warningLoginText.text = "Digite seu e-mail para recuperar a senha.";
-        return;
-    }
+        string emailAddress = forgotPasswordEmailField.text.Trim(); 
 
-    StartCoroutine(SendPasswordResetEmail(emailAddress));
-}
+        if (string.IsNullOrEmpty(emailAddress))
+        {
+            if (warningLoginText != null) warningLoginText.text = "Digite seu e-mail para recuperar a senha.";
+            return;
+        }
+        StartCoroutine(SendPasswordResetEmail(emailAddress));
+    }
 
 public void SaveDataButton()
 {
@@ -293,7 +336,7 @@ private IEnumerator Login(string _email, string _password)
         }
         if (loginButton != null) loginButton.interactable = true;
 
-        warningLoginText.text = message;
+        warningGenericText.text = message;
 
         yield break;
     }
@@ -303,23 +346,21 @@ private IEnumerator Login(string _email, string _password)
     {
     User = LoginTask.Result.User;
     if (User.IsEmailVerified){
-        if (warningLoginText != null) warningLoginText.text = "";
-        if (warningLoginText != null) warningLoginText.text = "Login bem-sucedido!";
-        yield return new WaitForSeconds(2);
-        warningLoginText.text = "";
-        
         UIManager.instance.ButtonState(true);
         UIManager.instance.ToggleAuthUI(true);
-
-        yield return new WaitForSeconds(2);
-        pacientName.text = "";
+        UserProfileUI.Instance.LoadUserData();
         ClearLoginField();
         ClearRegisterField();
+        if (warningGenericText != null) warningGenericText.text = "";
+        if (warningGenericText != null) warningGenericText.text = "Login bem-sucedido!";
+        yield return new WaitForSeconds(2);
+        warningGenericText.text = "";
+        pacientName.text = "";
     }
     else
     {
-            if (warningLoginText != null) 
-            warningLoginText.text = "Por favor, valide seu e-mail antes de entrar.";
+            if (warningGenericText != null) 
+            warningGenericText.text = "Por favor, valide seu e-mail antes de entrar.";
             if (loginButton != null) 
             loginButton.interactable = true;
             auth.SignOut();
@@ -329,26 +370,33 @@ private IEnumerator Login(string _email, string _password)
 }
 
 private IEnumerator SignOutRoutine()
-{
-    auth.SignOut();
-    if(auth.CurrentUser == null)
     {
-    warningGenericText.text = "Desconectado com sucesso!";
-    yield return new WaitForSeconds(2);
-    warningGenericText.text = "";
-    UIManager.instance.CloseScreen();
-    ClearLoginField();
-    ClearRegisterField();
-    UIManager.instance.ButtonState(false);
-    UIManager.instance.ToggleAuthUI(false);
-    }
-    else
-    {
-        warningGenericText.text = "Erro ao desconectar. Tente novamente.";
+        auth.SignOut();
+        User = null;
+        selectedPatientId = "";
+        
+        if (warningGenericText != null)
+        {
+            warningGenericText.text = "Desconectado com sucesso!";
+        }
+        
         yield return new WaitForSeconds(2);
-        warningGenericText.text = "";
+        
+        if (warningGenericText != null)
+        {
+            warningGenericText.text = "";
+        }
+
+        if (UIManager.instance != null)
+        {
+            UIManager.instance.ButtonState(false);
+            UIManager.instance.ToggleAuthUI(false);
+            UIManager.instance.LoginScreen();
+        }
+        
+        ClearLoginField();
+        ClearRegisterField();
     }
-}
 
 private bool IsPasswordComplex(string password)
 {
@@ -367,42 +415,24 @@ private IEnumerator Register(string _email, string _password, string _username)
 {
     DatabaseReference dbreference = FirebaseDatabase.DefaultInstance.RootReference;
 
-    Query usernameQuery = dbreference.Child("users").OrderByChild("username").EqualTo(_username);
-
-    Task<DataSnapshot> checkUsernameTask = usernameQuery.GetValueAsync();
-
-    yield return new WaitUntil(predicate: () => checkUsernameTask.IsCompleted);
-
-    if (checkUsernameTask.IsFaulted)
+    if (_username == "")
     {
-        UnityEngine.Debug.LogError("Falha de conexão");
-        warningRegisterText.text = "Erro de conexão";
-        yield break;
-    }
-    DataSnapshot usernameSnapshot = checkUsernameTask.Result;
-    if (usernameSnapshot.Exists)
-    {
-        warningRegisterText.text = "Nome de usuário já existe";
-        yield break;
-    }
-    else if (_username == "")
-    {
-        warningRegisterText.text = "Nome de usúario faltando";
+        warningGenericText.text = "Nome de usúario faltando";
         yield break;
     }
     else if (passwordRegisterField.text != passwordRegisterVerifyField.text)
     {
-        warningRegisterText.text = "Senhas não coencidem";
+        warningGenericText.text = "Senhas não coencidem";
         yield break;
     }
     else if (!IsPasswordComplex(_password))
     {
-        warningRegisterText.text = "A senha requer no mínimo 6 caracteres, 1 maiúscula, 1 número e 1 símbolo.";
+        warningGenericText.text = "A senha requer no mínimo 6 caracteres, 1 maiúscula, 1 número e 1 símbolo.";
         yield break;
     }
     else if ((lgpdToggle != null && !lgpdToggle.isOn) || (termsToggle != null && !termsToggle.isOn))
     {
-        warningRegisterText.text = "Você precisa aceitar a LGPD e os Termos de Uso para continuar.";
+        warningGenericText.text = "Você precisa aceitar a LGPD e os Termos de Uso para continuar.";
         yield break;
     }
     else 
@@ -414,7 +444,7 @@ private IEnumerator Register(string _email, string _password, string _username)
         if (RegisterTask.IsCanceled)
         {
             if (registerButton != null) registerButton.interactable = true;
-            warningRegisterText.text = "Cadastro Cancelado (Verifique a conexão).";
+            warningGenericText.text = "Cadastro Cancelado (Verifique a conexão).";
             yield break;
         }
 
@@ -442,7 +472,7 @@ private IEnumerator Register(string _email, string _password, string _username)
                     break;
             }
             if (registerButton != null) registerButton.interactable = true;
-            warningRegisterText.text = message;
+            warningGenericText.text = message;
         }
         else
         {
@@ -453,32 +483,57 @@ private IEnumerator Register(string _email, string _password, string _username)
                 UserProfile profile = new UserProfile { DisplayName = _username };
             
                 Task ProfileTask = User.UpdateUserProfileAsync(profile);
-
                 yield return new WaitUntil(predicate: () => ProfileTask.IsCompleted);
+
+                Task saveToDBTask = dbreference.Child("users").Child(User.UserId).Child("username").SetValueAsync(_username);
+                yield return new WaitUntil(() => saveToDBTask.IsCompleted);
+
+                string dataAceite = System.DateTime.UtcNow.ToString("O"); 
+                
+                bool lgpdAceita = lgpdToggle != null ? lgpdToggle.isOn : false;
+                bool termosAceitos = termsToggle != null ? termsToggle.isOn : false;
+
+                Dictionary<string, object> userConsent = new Dictionary<string, object>
+                {
+                    { "lgpdAccepted", lgpdAceita },
+                    { "termsAccepted", termosAceitos },
+                    { "consentTimestamp", dataAceite },
+                    { "termsVersion", "v1.0" }
+                };
+
+                Task saveConsentTask = dbreference.Child("users").Child(User.UserId).Child("legalConsent").SetValueAsync(userConsent);
+                yield return new WaitUntil(() => saveConsentTask.IsCompleted);
+
+                if (saveConsentTask.Exception != null)
+                {
+                    UnityEngine.Debug.LogWarning($"Aviso: Não foi possível registrar o consentimento legal. Erro: {saveConsentTask.Exception}");
+                }
 
                 if (ProfileTask.Exception != null)
                 {
                     UnityEngine.Debug.LogWarning(message: $"Falha ao registrar tarefa: {ProfileTask.Exception}");
                     FirebaseException firebaseEx = ProfileTask.Exception.GetBaseException() as FirebaseException;
                     AuthError errorCode = (AuthError)firebaseEx.ErrorCode;
-                    warningRegisterText.text = "Registro de nome de usuário falhou!";
+                    warningGenericText.text = "Registro de nome de usuário falhou!";
                 }
+                
                 Task emailTask = User.SendEmailVerificationAsync();
-
                 yield return new WaitUntil(() => emailTask.IsCompleted);
                 
                 if (emailTask.Exception != null)
                 {
                     UnityEngine.Debug.LogWarning($"Falha ao enviar e-mail: {emailTask.Exception}");
-                    warningRegisterText.text = "Erro ao enviar e-mail de verificação.";
+                    warningGenericText.text = "Erro ao enviar e-mail de verificação.";
                 }
                 else
                 {
-                    warningRegisterText.text = "Cadastro concluído! Verifique seu e-mail para ativar a conta.";
-                    UIManager.instance.LoginScreen();
+                    warningGenericText.text = "Cadastro concluído! Verifique seu e-mail para ativar a conta.";
                     ClearLoginField();
                     ClearRegisterField();
                     auth.SignOut();
+                    User = null; 
+                    UIManager.instance.AccountScreen();
+                    UIManager.instance.LoginScreen();
                 }
             }
         }
@@ -488,15 +543,12 @@ private IEnumerator Register(string _email, string _password, string _username)
 private IEnumerator CreatePatient(string _patientname, string _sex, string _age, string _height, string _weight, string _notes) 
 {
     string currentDoctorName = FirebaseAuth.DefaultInstance.CurrentUser.DisplayName;
-    
-
     string encName = CryptoManager.Encrypt(_patientname);
     string encSex = CryptoManager.Encrypt(_sex);
     string encAge = CryptoManager.Encrypt(_age);
     string encHeight = CryptoManager.Encrypt(_height);
     string encWeight = CryptoManager.Encrypt(_weight);
     string encNotes = CryptoManager.Encrypt(_notes);
-
 
     PatientData newPatient = new PatientData(currentDoctorName, encName, encSex, encAge, encHeight, encWeight, encNotes);
     
@@ -511,21 +563,22 @@ private IEnumerator CreatePatient(string _patientname, string _sex, string _age,
 
     if (DBTask.Exception != null)
     {
-        UnityEngine.Debug.LogWarning($"Failed to register task with {DBTask.Exception}");
+        UnityEngine.Debug.LogWarning($"Falha ao registrar: {DBTask.Exception}");
     }
     else
     {
-        SaveDataWarningText.text = "Paciente criado com sucesso!";
-        yield return new WaitForSeconds(2);
-        warningRegisterText.text = "";
+        warningGenericText.text = "Paciente criado com sucesso!";
+        yield return new WaitForSeconds(3);
+        warningGenericText.text = "";
         ClearPatientFields();
         UIManager.instance.CloseSubScreen();
+        UIManager.instance.CloseScreen();
+        UIManager.instance.UserDashboardScreen();
     }
 }
 
 private IEnumerator FetchPatientAndExport(string patientId)
 {
-    // 1. Busca os dados pessoais do paciente
     Task<DataSnapshot> DBTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(patientId).GetValueAsync();
     
     yield return new WaitUntil(() => DBTask.IsCompleted);
@@ -543,7 +596,6 @@ private IEnumerator FetchPatientAndExport(string patientId)
         string json = snapshot.GetRawJsonValue();
         PatientData patientToExport = JsonUtility.FromJson<PatientData>(json);
 
-        // Descriptografando os dados
         patientToExport.patientName = CryptoManager.Decrypt(patientToExport.patientName);
         patientToExport.patientSex = CryptoManager.Decrypt(patientToExport.patientSex);
         patientToExport.patientAge = CryptoManager.Decrypt(patientToExport.patientAge);
@@ -551,7 +603,9 @@ private IEnumerator FetchPatientAndExport(string patientId)
         patientToExport.patientWeight = CryptoManager.Decrypt(patientToExport.patientWeight);
         patientToExport.patientNotes = CryptoManager.Decrypt(patientToExport.patientNotes);
 
-        int[] topScores = new int[5];
+        string[] relatorioFases = new string[5];
+        
+        string dataUltimaSessao = "Nenhum registro";
 
         Task<DataSnapshot> scoresTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(patientId).Child("scores").GetValueAsync();
         yield return new WaitUntil(() => scoresTask.IsCompleted);
@@ -565,16 +619,36 @@ private IEnumerator FetchPatientAndExport(string patientId)
                 allScores.Add(data);
             }
 
+            if (allScores.Count > 0)
+            {
+                var partidaMaisRecente = allScores.OrderByDescending(s => DateTime.ParseExact(s.dateAndHour, "dd/MM/yyyy - HH:mm", System.Globalization.CultureInfo.InvariantCulture)).FirstOrDefault();
+                if (partidaMaisRecente != null)
+                {
+                    dataUltimaSessao = partidaMaisRecente.dateAndHour;
+                }
+            }
+
             for (int i = 1; i <= 5; i++)
             {
                 string phaseName = i.ToString(); 
                 
-                int maxScore = allScores.Where(s => s.phaseName == phaseName)
-                                        .Select(s => s.scoreValue)
-                                        .DefaultIfEmpty(0)
-                                        .Max();
+                var melhorPartida = allScores.Where(s => s.phaseName == phaseName).OrderByDescending(s => s.scoreValue).FirstOrDefault();
                 
-                topScores[i - 1] = maxScore;
+                if (melhorPartida != null && melhorPartida.scoreValue > 0)
+                {
+                    relatorioFases[i - 1] = $"Fase {i}: {melhorPartida.scoreValue} pontos (Data: {melhorPartida.dateAndHour})";
+                }
+                else
+                {
+                    relatorioFases[i - 1] = $"Fase {i}: Nenhuma partida registrada.";
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                relatorioFases[i] = $"Fase {i + 1}: Nenhuma partida registrada.";
             }
         }
 
@@ -589,9 +663,10 @@ private IEnumerator FetchPatientAndExport(string patientId)
         string nomeArquivo = $"Relatorio_{patientToExport.patientName.Replace(" ", "_")}.pdf";
         string caminhoFinal = Path.Combine(pastaApp, nomeArquivo);
 
-        PDFExportManager.GeneratePatientReport(patientToExport, caminhoFinal, topScores);
+        PDFExportManager.GeneratePatientReport(patientToExport, caminhoFinal, relatorioFases, dataUltimaSessao);
         
-        UnityEngine.Debug.Log($"PDF salvo com sucesso em: {caminhoFinal}");
+        warningGenericText.text = $"PDF salvo com sucesso em: {caminhoFinal}";
+        
     }
     else
     {
@@ -603,25 +678,21 @@ public IEnumerator FetchAndDisplayPatients()
 {
     if (cardsContainer == null)
     {
-        UnityEngine.Debug.LogError("ERRO: O 'cardsContainer' está vazio! Volte na Unity e arraste o Content do ScrollView para o FirebaseManager.");
         yield break; 
     }
 
     if (patientCardPrefab == null)
     {
-        UnityEngine.Debug.LogError("ERRO: O 'patientCardPrefab' está vazio! Arraste o seu Prefab azul para o FirebaseManager na Unity.");
         yield break;
     }
 
     if (User == null)
     {
-        UnityEngine.Debug.LogError("ERRO: O objeto 'User' está vazio! Você tentou abrir o Dashboard sem fazer login antes.");
         yield break; 
     }
 
     if (DBreference == null)
     {
-        UnityEngine.Debug.LogError("ERRO: 'DBreference' está vazio! O banco de dados não conectou.");
         yield break; 
     }
 
@@ -645,7 +716,7 @@ public IEnumerator FetchAndDisplayPatients()
     if (!snapshot.Exists)
     {
         warningDashboardText.text = "Nenhum paciente encontrado para este médico.";
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(2);
         warningDashboardText.text = "";
     }
 
@@ -654,7 +725,6 @@ public IEnumerator FetchAndDisplayPatients()
         string jsonText = patientRecord.GetRawJsonValue();
         PatientData loadedData = JsonUtility.FromJson<PatientData>(jsonText);
 
-        // DESCRIPTOGRAFA OS DADOS AQUI (Antes de mandar para a UI)
         loadedData.patientName = CryptoManager.Decrypt(loadedData.patientName);
         loadedData.patientSex = CryptoManager.Decrypt(loadedData.patientSex);
         loadedData.patientAge = CryptoManager.Decrypt(loadedData.patientAge);
@@ -667,7 +737,6 @@ public IEnumerator FetchAndDisplayPatients()
         PatientCardUI cardScript = newCard.GetComponent<PatientCardUI>();
         if (cardScript != null)
         {
-            // O cartão agora recebe os dados já limpos e legíveis!
             cardScript.SetupCard(loadedData, patientRecord.Key);
         }
     }
@@ -677,14 +746,23 @@ public IEnumerator FetchAndDisplayPatients()
 
 private IEnumerator SaveScoreCoroutine(int score, string phase)
     {
+        var checkTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(selectedPatientId).Child("patientName").GetValueAsync();
+            
+        yield return new WaitUntil(() => checkTask.IsCompleted);
+
+        if (checkTask.Exception != null || !checkTask.Result.Exists)
+        {
+            UnityEngine.Debug.LogError("O paciente selecionado não existe no banco de dados. Salvamento abortado para evitar paciente fantasma.");
+            selectedPatientId = "";
+            yield break;
+        }
+
         string dataHora = System.DateTime.Now.ToString("dd/MM/yyyy - HH:mm");
         string json = $"{{\"dateAndHour\":\"{dataHora}\", \"phaseName\":\"{phase}\", \"scoreValue\":{score}}}";
 
-        string uniqueScoreId = DBreference.Child("users").Child(User.UserId)
-            .Child("patients").Child(selectedPatientId).Child("scores").Push().Key;
+        string uniqueScoreId = DBreference.Child("users").Child(User.UserId).Child("patients").Child(selectedPatientId).Child("scores").Push().Key;
 
-        var DBTask = DBreference.Child("users").Child(User.UserId)
-            .Child("patients").Child(selectedPatientId).Child("scores").Child(uniqueScoreId).SetRawJsonValueAsync(json);
+        var DBTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(selectedPatientId).Child("scores").Child(uniqueScoreId).SetRawJsonValueAsync(json);
 
         yield return new WaitUntil(() => DBTask.IsCompleted);
 
@@ -697,10 +775,10 @@ private IEnumerator SaveScoreCoroutine(int score, string phase)
             UnityEngine.Debug.Log($"Score de {score} pontos salvo com sucesso na fase {phase} para o paciente {selectedPatientId}!");
         }
     }
+
 private IEnumerator UpdatePatientCoroutine(string patientId, string _name, string _sex, string _age, string _height, string _weight, string _notes)
 {
     string currentDoctorName = User.DisplayName;
-    
     string encName = CryptoManager.Encrypt(_name);
     string encSex = CryptoManager.Encrypt(_sex);
     string encAge = CryptoManager.Encrypt(_age);
@@ -709,9 +787,18 @@ private IEnumerator UpdatePatientCoroutine(string patientId, string _name, strin
     string encNotes = CryptoManager.Encrypt(_notes);
 
     PatientData updatedPatient = new PatientData(currentDoctorName, encName, encSex, encAge, encHeight, encWeight, encNotes);
-    string json = JsonUtility.ToJson(updatedPatient);
+    Dictionary<string, object> updates = new Dictionary<string, object>
+    {
+        { "doctorName", currentDoctorName },
+        { "patientName", encName },
+        { "patientSex", encSex },
+        { "patientAge", encAge },
+        { "patientHeight", encHeight },
+        { "patientWeight", encWeight },
+        { "patientNotes", encNotes }
+    };
 
-    var DBTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(patientId).SetRawJsonValueAsync(json);
+    var DBTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(patientId).UpdateChildrenAsync(updates);
 
     yield return new WaitUntil(() => DBTask.IsCompleted);
 
@@ -721,10 +808,11 @@ private IEnumerator UpdatePatientCoroutine(string patientId, string _name, strin
     }
     else
     {
-        warningEditText.text = "Paciente atualizado no banco de dados!";
-        yield return new WaitForSeconds(2);
-        warningEditText.text = "";
+        warningGenericText.text = "Paciente atualizado no banco de dados!";
+        yield return new WaitForSeconds(3);
+        warningGenericText.text = "";
         UIManager.instance.CloseSubScreen();
+        UIManager.instance.CloseScreen();
         UIManager.instance.UserDashboardScreen();
     }
 }
@@ -734,17 +822,34 @@ private IEnumerator DeletePatientCoroutine(string patientId)
         Task DBTask = DBreference.Child("users").Child(User.UserId).Child("patients").Child(patientId).RemoveValueAsync();
 
         yield return new WaitUntil(() => DBTask.IsCompleted);
-
+        
+        if (selectedPatientId == patientId)
+        {
+            selectedPatientId = "";
+            UnityEngine.Debug.Log("O paciente ativo foi deletado. A seleção foi limpa.");
+        }
+        
         if (DBTask.Exception != null)
         {
-            UnityEngine.Debug.LogWarning($"Erro ao deletar paciente: {DBTask.Exception}");
+            if (warningGenericText != null) 
+                warningGenericText.text = $"Erro ao deletar paciente: {DBTask.Exception}";
         }
         else
         {
-            warningEditText.text = "Paciente excluído com sucesso do banco de dados!";
-            yield return new WaitForSeconds(2);
-            warningEditText.text = "";
-            LoadDashboard();
+            if (warningGenericText != null) 
+                warningGenericText.text = "Paciente excluído com sucesso do banco de dados!";
+                
+            yield return new WaitForSeconds(1);
+            
+            if (warningGenericText != null) 
+                warningGenericText.text = "";
+                
+            if (UIManager.instance != null)
+            {
+                UIManager.instance.CloseSubScreen();
+                UIManager.instance.CloseScreen();
+                UIManager.instance.UserDashboardScreen();
+            }
         }
     }
 
@@ -777,7 +882,7 @@ private IEnumerator DeletePatientCoroutine(string patientId)
             User = null;
             auth.SignOut();
             UIManager.instance.CloseScreen();
-            UIManager.instance.LoginScreen();
+            UIManager.instance.CloseUserLoggedScreen();
             UIManager.instance.ButtonState(false);
             ClearLoginField();
         }
@@ -842,7 +947,7 @@ private IEnumerator SendPasswordResetEmail(string email)
         warningGenericText.text = "E-mail enviado! Verifique sua caixa de entrada (e o Spam).";
         yield return new WaitForSeconds(3);
         warningGenericText.text = "";
-        forgotPasswordEmailField.text = ""; // Limpa o campo após enviar
+        forgotPasswordEmailField.text = "";
     }
 
 public void PreFillEditFields(PatientData data)
